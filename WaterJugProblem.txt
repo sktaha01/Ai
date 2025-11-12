@@ -1,0 +1,88 @@
+from collections import deque
+
+def Solution(a, b, target):
+    m = {}  # to store visited states
+    isSolvable = False
+    path = []
+
+    q = deque()
+
+    # Initializing with jugs being empty
+    q.append((0, 0))
+
+    while len(q) > 0:
+        # Current state
+        u = q.popleft()
+
+        # If already visited, skip
+        if (u[0], u[1]) in m:
+            continue
+
+        # Invalid states (negative or overfill)
+        if (u[0] > a or u[1] > b or u[0] < 0 or u[1] < 0):
+            continue
+
+        # Add current state to path
+        path.append([u[0], u[1]])
+
+        # Mark visited
+        m[(u[0], u[1])] = 1
+
+        # Check if target is reached
+        if (u[0] == target or u[1] == target):
+            isSolvable = True
+
+            # If one jug is not empty, empty it for final step
+            if (u[0] == target):
+                if u[1] != 0:
+                    path.append([u[0], 0])
+            else:
+                if u[0] != 0:
+                    path.append([0, u[1]])
+
+            # Print path
+            sz = len(path)
+            for i in range(sz):
+                print(f"({path[i][0]}, {path[i][1]})")
+            break
+
+        # If not reached, enqueue next possible states
+
+        # Fill Jug2
+        q.append([u[0], b])
+
+        # Fill Jug1
+        q.append([a, u[1]])
+
+        # Empty Jug1
+        q.append([0, u[1]])
+
+        # Empty Jug2
+        q.append([u[0], 0])
+
+        # Pour from Jug1 → Jug2
+        for ap in range(max(a, b) + 1):
+            c = u[0] - ap
+            d = u[1] + ap
+
+            if (c == 0 or d == b) and c >= 0 and d >= 0:
+                q.append([c, d])
+                break
+
+        # Pour from Jug2 → Jug1
+        for ap in range(max(a, b) + 1):
+            c = u[0] + ap
+            d = u[1] - ap
+
+            if (d == 0 or c == a) and c >= 0 and d >= 0:
+                q.append([c, d])
+                break
+
+    if not isSolvable:
+        print("Solution not possible")
+
+
+if __name__ == "__main__":
+    jug1, jug2, target = 4, 3, 2
+    print("Path from initial state to solution state:")
+    Solution(jug1, jug2, target)
